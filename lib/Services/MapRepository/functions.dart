@@ -1,7 +1,14 @@
+import 'dart:convert';
+import 'package:dio/dio.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_polyline_points/flutter_polyline_points.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
+import 'package:latlong2/latlong.dart';
 
 class MapFunctions {
-  static Future<Position> FetchCurrentPosition() async {
+  static Future<LatLng> FetchCurrentPosition() async {
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
     if (!serviceEnabled) {
@@ -19,6 +26,145 @@ class MapFunctions {
     }
 
     Position position = await Geolocator.getCurrentPosition();
-    return position;
+    return LatLng(position.latitude, position.longitude);
+  }
+
+  static Future<LatLng> getDestination(String destination) async {
+    List<Location> locations = await await locationFromAddress(destination);
+    if (locations.isEmpty) {
+      throw Exception('Location not found');
+    }
+    return LatLng(locations.first.latitude, locations.first.longitude);
+  }
+
+  static Future<List<LatLng>> fetchRoutePoints({
+    required LatLng start,
+    required LatLng end,
+  }) async {
+    final apiKey = dotenv.env['OPENSERVICE_MAP_API_KEY'];
+    print(apiKey);
+    try {
+      final response = await http.post(
+        Uri.parse(
+          'https://api.openrouteservice.org/v2/directions/driving-car/geojson',
+        ),
+        headers: {'Authorization': apiKey!, 'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'coordinates': [
+            [start.longitude, start.latitude],
+            [end.longitude, end.latitude],
+          ],
+        }),
+      );
+
+      print("STATUS: ${response.statusCode}");
+      print("BODY: ${response.body}");
+
+      if (response.statusCode != 200) {
+        throw Exception("Failed to fetch route");
+      }
+
+      final data = jsonDecode(response.body);
+      print(data.keys);
+      final coordinates = data['features'][0]['geometry']['coordinates'];
+
+      List<LatLng> routePoints = [];
+
+      for (var point in coordinates) {
+        routePoints.add(LatLng(point[1], point[0]));
+      }
+
+      return routePoints;
+    } catch (e) {
+      throw Exception("NETWORK ERROR: $e");
+    }
+  }
+
+  static double getDistance(List<LatLng> points) {
+    final distance = Distance();
+
+    double totalDistance = 0;
+
+    for (int i = 0; i < points.length - 1; i++) {
+      totalDistance += distance(points[i], points[i + 1]);
+    }
+
+    return double.parse((totalDistance / 1000).toStringAsFixed(1)); // km
   }
 }
+
+  // static Future<List<gmap.LatLng>> getRoute(
+  //   double currentLat,
+  //   double currentLon,
+
+  //   double destinationLat,
+  //   double destinationLon,
+  // ) async {
+  //   final response = await http.post(
+  //     Uri.parse('https://api.openrouteservice.org/v2/directions/driving-car'),
+  //     headers: {
+  //       'Authorization': dotenv.env['OPENSERVICE_MAP_API_KEY']!,
+  //       'Content-Type': 'application/json',
+  //     },
+  //     body: jsonEncode({
+  //       'coordinates': [
+  //         [currentLon,currentLat ],
+  //         [destinationLon, destinationLat],
+  //       ],
+  //     }),
+  //   );
+  // if (response.statusCode == 200) {
+  //     final data = jsonDecode(response.body);
+
+  //     final coordinates =
+  //         data['routes'][0]['geometry']['coordinates'] as List;
+
+  //     return coordinates.map((point) {
+  //       return gmap.LatLng(
+  //         point[1].toDouble(),
+  //         point[0].toDouble(),
+  //       );
+  //     }).toList();
+  //   }
+
+  //   throw Exception("Failed to fetch route");
+  // }
+  // }
+  // static Future<void> getDestination ()async{
+  //   final apiKey=dotenv.env['OPENSERVICE_MAP_API_KEY'];
+  //   final response =await Dio().get(
+  //     "https://api.openrouteservice.org/geocode/search",
+  //     queryParameters: {
+  //       "text":destination
+  //     }
+  //     options: Options(
+  //       headers: apiKey
+  //     )
+  //   );
+
+  // }
+
+  // static Future<void> getroute(
+  //   double currentLat,
+  //   double currentLon,
+
+  //   double destinationLat,
+  //   double destinationLon,
+  // ) async {
+  //   print(dotenv.env['GOOGLE_MAPS_API_KEY']);
+  //   final PolylinePoints polylinePoints = PolylinePoints(
+  //     apiKey: dotenv.env['GOOGLE_MAPS_API_KEY']!,
+  //   );
+  //   PolylineResult polylineResult = await polylinePoints
+  //       .getRouteBetweenCoordinates(
+  //         request: PolylineRequest(
+  //           origin: PointLatLng(destinationLat, destinationLon),
+  //           destination: PointLatLng(currentLat, currentLon),
+  //           mode: TravelMode.driving,
+  //         ),
+  //       );
+  //   print("Status: ${polylineResult.status}");
+  //   print("Error: ${polylineResult.errorMessage}");
+  //   print("Points: ${polylineResult.points.length}");
+  // }
+

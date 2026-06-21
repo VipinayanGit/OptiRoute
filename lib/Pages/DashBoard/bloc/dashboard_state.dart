@@ -7,9 +7,17 @@ abstract class DashBoardActionState extends DashboardState{}
 
 final class DashboardInitial extends DashboardState {}
 
-final class BluetoothConnectionSuccessState extends DashboardState{}
+final class BluetoothConnectionSuccessState extends DashboardState{
+  final BatteryDataModel data;
 
-final class BluetoothConnectionFailureState extends DashboardState{}
+  BluetoothConnectionSuccessState({required this.data});
+
+}
+
+final class BluetoothConnectionFailureState extends DashboardState{
+
+
+}
 
 final class DashboardNavigateToMapState extends DashBoardActionState{}
 
