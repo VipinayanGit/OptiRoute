@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+
 import 'package:optiroute/Pages/DashBoard/bloc/dashboard_bloc.dart';
 import 'package:optiroute/Pages/MapView/UI/mapview.dart';
+import 'package:progress_indicator/progress_indicator.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
@@ -29,7 +30,7 @@ class _DashboardState extends State<Dashboard> {
         listenWhen: (previous, current) => current is DashBoardActionState,
         buildWhen: (previous, current) => current is! DashBoardActionState,
         listener: (context, state) {
-          if (state is DashboardNavigateToMapState ) {
+          if (state is DashboardNavigateToMapState) {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => Mapview()),
@@ -45,20 +46,54 @@ class _DashboardState extends State<Dashboard> {
               return Scaffold(
                 body: Center(
                   child: Column(
-                    crossAxisAlignment:CrossAxisAlignment.center,  
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                     
+
                     children: [
-                      Text('Charge :    ${batterydata.data.soc} %',style: TextStyle(fontSize: 20,fontWeight: FontWeight.bold),),
-                  
-                      Text('Voltage :   ${batterydata.data.voltage}  V',style: TextStyle(fontSize: 20,fontWeight: FontWeight.bold)),
-                  
-                      Text('Current :   ${batterydata.data.current} A ',style: TextStyle(fontSize: 20,fontWeight: FontWeight.bold)),
-                  
-                      Text(
-                        'Battery Capacity :  ${batterydata.data.batteryCapacity}  ',style: TextStyle(fontSize: 20,fontWeight: FontWeight.bold)
+                      Container(
+                        width: 300,
+                        height: 200,
+                        child: CircularProgress(
+                          percentage: batterydata.data.soc,
+                          color: Colors.deepPurpleAccent,
+                          backColor: Colors.deepPurple.shade200,
+                          showPercentage: false,
+                           
+                        ),
                       ),
-                  
+
+                      // Text(
+                      //   'Charge :   ${batterydata.data.soc} %',
+                      //   style: TextStyle(
+                      //     fontSize: 20,
+                      //     fontWeight: FontWeight.bold,
+                      //   ),
+                      // ),
+
+                      // Text(
+                      //   'Voltage :   ${batterydata.data.voltage}  V',
+                      //   style: TextStyle(
+                      //     fontSize: 20,
+                      //     fontWeight: FontWeight.bold,
+                      //   ),
+                      // ),
+
+                      // Text(
+                      //   'Current :   ${batterydata.data.current} A ',
+                      //   style: TextStyle(
+                      //     fontSize: 20,
+                      //     fontWeight: FontWeight.bold,
+                      //   ),
+                      // ),
+
+                      // Text(
+                      //   'Battery Capacity :  ${batterydata.data.batteryCapacity}  ',
+                      //   style: TextStyle(
+                      //     fontSize: 20,
+                      //     fontWeight: FontWeight.bold,
+                      //   ),
+                      // ),
+
                       ElevatedButton(
                         onPressed: () {
                           dashboardBloc.add(DashboardNavigatetoMapEvent());

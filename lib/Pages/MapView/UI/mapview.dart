@@ -248,7 +248,7 @@ class _MapviewState extends State<Mapview> {
                                     ],
                                   ),
 
-                                  SizedBox(height: 20),
+                                  SizedBox(height: 10),
                                   Text(
                                     "Possible Range : ${remainingRange} km",
                                     style: TextStyle(
@@ -257,17 +257,38 @@ class _MapviewState extends State<Mapview> {
                                       fontSize: 15,
                                     ),
                                   ),
-                                  SizedBox(height: 20),
-                                  Text(
-                                    reachability
-                                        ? "(Reachable destination)"
-                                        : "(Sorry you cannot reach this destination)",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
+                                  SizedBox(height: 10),
+                                 reachability?ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor:
+                                          Colors.white, // Background color
+                                      foregroundColor:
+                                          Colors.green, // Text color
+                                      padding: EdgeInsets.all(5),
+                                      textStyle: const TextStyle(
+                                        fontSize: 15,
+                                    
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          15,
+                                        ), // Rounded corners
+                                      ),
+                                      elevation: 3, // Shadow depth
                                     ),
-                                  ),
+
+                                    onPressed: () {
+                                      Routefunctions.openGoogleMaps(
+                                        coordinates
+                                            .destinationLocation!
+                                            .latitude,
+                                        coordinates
+                                            .destinationLocation!
+                                            .longitude,
+                                      );
+                                    },
+                                    child:  Text("Start Navigation"),
+                                  ):Text("Sorry, you cannot reach the destination",style: TextStyle(color: Colors.white,fontWeight: FontWeight.bold),)
                                 ],
                               ),
                             ),
@@ -321,7 +342,6 @@ class _MapviewState extends State<Mapview> {
                   ],
                 ),
               );
-
           }
 
           return Center(

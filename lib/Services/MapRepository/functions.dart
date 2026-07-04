@@ -42,19 +42,32 @@ class MapFunctions {
     required LatLng end,
   }) async {
     final apiKey = dotenv.env['OPENSERVICE_MAP_API_KEY'];
-    print(apiKey);
+    final distance = Distance();
+    final straightLineDistance = distance.as(LengthUnit.Kilometer, start, end);
+    print("Straight Line Distance: $straightLineDistance km");
+    final bool useAlternativeRoutes = straightLineDistance <= 100;
+    Map<String, dynamic> requestBody = {
+      'coordinates': [
+        [start.longitude, start.latitude],
+        [end.longitude, end.latitude],
+      ],
+    };
+
+    if (useAlternativeRoutes) {
+      requestBody['alternative_routes'] = {
+        'target_count': 3,
+        'share_factor': 0.6,
+        'weight_factor': 1.4,
+      };
+    }
+
     try {
       final response = await http.post(
         Uri.parse(
           'https://api.openrouteservice.org/v2/directions/driving-car/geojson',
         ),
         headers: {'Authorization': apiKey!, 'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'coordinates': [
-            [start.longitude, start.latitude],
-            [end.longitude, end.latitude],
-          ],
-        }),
+        body: jsonEncode(requestBody),
       );
 
       print("STATUS: ${response.statusCode}");
@@ -65,8 +78,27 @@ class MapFunctions {
       }
 
       final data = jsonDecode(response.body);
+      print(data['features'].length);
+
       print(data.keys);
-      final coordinates = data['features'][0]['geometry']['coordinates'];
+
+      int bestRouteIndex = 0;
+      double shortestDistance =
+          data['features'][0]['properties']['summary']['distance'];
+
+      for (int i = 1; i < data['features'].length; i++) {
+        double distance =
+            data['features'][i]['properties']['summary']['distance'];
+
+        if (distance < shortestDistance) {
+          shortestDistance = distance;
+          bestRouteIndex = i;
+        }
+      }
+      print("Best Route Index: $bestRouteIndex");
+      print("Shortest Distance: ${shortestDistance / 1000} km");
+      final coordinates =
+          data['features'][bestRouteIndex]['geometry']['coordinates'];
 
       List<LatLng> routePoints = [];
 
@@ -156,15 +188,15 @@ class MapFunctions {
   //     apiKey: dotenv.env['GOOGLE_MAPS_API_KEY']!,
   //   );
   //   PolylineResult polylineResult = await polylinePoints
-  //       .getRouteBetweenCoordinates(
-  //         request: PolylineRequest(
-  //           origin: PointLatLng(destinationLat, destinationLon),
-  //           destination: PointLatLng(currentLat, currentLon),
-  //           mode: TravelMode.driving,
-  //         ),
-  //       );
+        //   .getRouteBetweenCoordinates(
+        //   request: PolylineRequest(
+        //     origin: PointLatLng(destinationLat, destinationLon),
+        //     destination: PointLatLng(currentLat, currentLon),
+        //     mode: TravelMode.driving,
+        //   ),
+        // );
   //   print("Status: ${polylineResult.status}");
-  //   print("Error: ${polylineResult.errorMessage}");
-  //   print("Points: ${polylineResult.points.length}");
+  //   print("Error: ${polylineResult.errorMessage}" );
+  //   print("Points: ${polylineResult.points.length}" );
   // }
 
