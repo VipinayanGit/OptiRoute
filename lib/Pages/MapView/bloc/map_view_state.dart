@@ -20,6 +20,7 @@ final class MapViewCoordinatesState extends MapViewActionState {
 
 
   MapViewCoordinatesState({
+    
     required this.currentLocation,
     this.destinationLocation,
     this.routePoints=const [],
@@ -27,8 +28,6 @@ final class MapViewCoordinatesState extends MapViewActionState {
     this.distance=0,
     this.isDestinationFound=false,
     
-    
-  
   });
 }
 

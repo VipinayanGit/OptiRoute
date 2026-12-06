@@ -15,8 +15,6 @@ final class BluetoothConnectionSuccessState extends DashboardState{
 }
 
 final class BluetoothConnectionFailureState extends DashboardState{
-
-
 }
 
 final class DashboardNavigateToMapState extends DashBoardActionState{}

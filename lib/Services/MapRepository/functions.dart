@@ -42,6 +42,9 @@ class MapFunctions {
     required LatLng end,
   }) async {
     final apiKey = dotenv.env['OPENSERVICE_MAP_API_KEY'];
+    if (apiKey == null || apiKey.isEmpty) {
+      throw Exception("Missing OPENSERVICE_MAP_API_KEY in assets/.env");
+    }
     final distance = Distance();
     final straightLineDistance = distance.as(LengthUnit.Kilometer, start, end);
     print("Straight Line Distance: $straightLineDistance km");
@@ -64,7 +67,7 @@ class MapFunctions {
     try {
       final response = await http.post(
         Uri.parse(
-          'https://api.openrouteservice.org/v2/directions/driving-car/geojson',
+          'https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson',
         ),
         headers: {'Authorization': apiKey!, 'Content-Type': 'application/json'},
         body: jsonEncode(requestBody),
@@ -74,7 +77,9 @@ class MapFunctions {
       print("BODY: ${response.body}");
 
       if (response.statusCode != 200) {
-        throw Exception("Failed to fetch route");
+        throw Exception(
+          "Route API error (${response.statusCode}): ${response.body}",
+        );
       }
 
       final data = jsonDecode(response.body);

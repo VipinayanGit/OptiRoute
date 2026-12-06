@@ -63,12 +63,6 @@ class _MapviewState extends State<Mapview> {
             );
           }
 
-          if (state is MapViewDestinationNotFoundState) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.error)));
-          }
-
           if (state is MapViewCoordinatesState &&
               state.destinationLocation != null) {
             final bounds = LatLngBounds.fromPoints([
