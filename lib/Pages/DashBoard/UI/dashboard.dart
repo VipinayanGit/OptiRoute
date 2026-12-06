@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:optiroute/Pages/DashBoard/UI/models/BatteryModel.dart';
 
 import 'package:optiroute/Pages/DashBoard/bloc/dashboard_bloc.dart';
 import 'package:optiroute/Pages/MapView/UI/mapview.dart';
@@ -43,62 +44,54 @@ class _DashboardState extends State<Dashboard> {
             case BluetoothConnectionSuccessState:
               final batterydata = state as BluetoothConnectionSuccessState;
 
-              return Scaffold(
+              return Scaffold(  
                 body: Center(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                    // crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-
+                  
                     children: [
-                      Container(
-                        width: 300,
-                        height: 200,
-                        child: CircularProgress(
-                          percentage: batterydata.data.soc,
-                          color: Colors.deepPurpleAccent,
-                          backColor: Colors.deepPurple.shade200,
-                          showPercentage: false,
-                           
-                        ),
-                      ),
+                            Container(
+                          padding: EdgeInsets.all(0),
+                         
+                              width: 500,
+                              height: 250,
+                              child: CircularProgress(
+                                percentage: batterydata.data.soc,
+                                color: Colors.green,
+                                backColor: Colors.green.shade200,
+                                showPercentage: true,
+                                 
+                              ),
+                            ),
+                     
+                    
+                      Text("Battery Capacity: ${batterydata.data.batteryCapacity} kw",style: TextStyle(fontWeight:FontWeight.bold,fontSize: 20),),
+                      Text("Voltage: ${batterydata.data.voltage} v",style: TextStyle(fontWeight:FontWeight.bold,fontSize: 20),),
+                      Text("Current: ${batterydata.data.current} A",style: TextStyle(fontWeight:FontWeight.bold,fontSize: 20),),
+                                          
 
-                      // Text(
-                      //   'Charge :   ${batterydata.data.soc} %',
-                      //   style: TextStyle(
-                      //     fontSize: 20,
-                      //     fontWeight: FontWeight.bold,
-                      //   ),
-                      // ),
-
-                      // Text(
-                      //   'Voltage :   ${batterydata.data.voltage}  V',
-                      //   style: TextStyle(
-                      //     fontSize: 20,
-                      //     fontWeight: FontWeight.bold,
-                      //   ),
-                      // ),
-
-                      // Text(
-                      //   'Current :   ${batterydata.data.current} A ',
-                      //   style: TextStyle(
-                      //     fontSize: 20,
-                      //     fontWeight: FontWeight.bold,
-                      //   ),
-                      // ),
-
-                      // Text(
-                      //   'Battery Capacity :  ${batterydata.data.batteryCapacity}  ',
-                      //   style: TextStyle(
-                      //     fontSize: 20,
-                      //     fontWeight: FontWeight.bold,
-                      //   ),
-                      // ),
-
+                  
+                  
                       ElevatedButton(
                         onPressed: () {
                           dashboardBloc.add(DashboardNavigatetoMapEvent());
                         },
-                        child: Text('Open Map'),
+                        
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 30,
+                            vertical: 30,
+                          ),
+                          textStyle: TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.bold,
+                            
+                          ),
+                        
+                        ),
+                        child: Text('Open Map',style: TextStyle(color: Colors.white),),
                       ),
                     ],
                   ),
@@ -107,7 +100,7 @@ class _DashboardState extends State<Dashboard> {
             case BluetoothConnectionFailureState:
               return Center(child: Text('Connection Failure'));
           }
-          return Center(child: Text('Nothing'));
+          return Center(child: Text('Server is off'));
         },
       ),
     );
